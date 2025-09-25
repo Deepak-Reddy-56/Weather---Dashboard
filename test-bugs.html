@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard - Bug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .error { color: red; }
+        .success { color: green; }
+        .warning { color: orange; }
+        button { padding: 10px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Weather Dashboard Bug Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Script Loading Test</h2>
+        <div id="scriptTest">Testing...</div>
+        <button onclick="testScripts()">Test Script Loading</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. API Connection Test</h2>
+        <div id="apiTest">Testing...</div>
+        <button onclick="testAPI()">Test API</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Weather Loading Test</h2>
+        <div id="weatherTest">Testing...</div>
+        <button onclick="testWeather()">Test Weather Loading</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Map Test</h2>
+        <div id="mapTest">Testing...</div>
+        <button onclick="testMap()">Test Map</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. Time Display Test</h2>
+        <div id="timeTest">Testing...</div>
+        <button onclick="testTime()">Test Time</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>6. Forecast Toggle Test</h2>
+        <div id="forecastTest">Testing...</div>
+        <button onclick="testForecast()">Test Forecast Toggle</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>7. Location Test</h2>
+        <div id="locationTest">Testing...</div>
+        <button onclick="testLocation()">Test Location</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="script.js"></script>
+    <script src="jquery-weather.js"></script>
+    
+    <script>
+        function testScripts() {
+            const result = document.getElementById('scriptTest');
+            let output = '';
+            
+            // Test jQuery
+            if (typeof $ !== 'undefined') {
+                output += '<div class="success">✅ jQuery loaded</div>';
+            } else {
+                output += '<div class="error">❌ jQuery not loaded</div>';
+            }
+            
+            // Test main script functions
+            if (typeof fetchWeatherData !== 'undefined') {
+                output += '<div class="success">✅ fetchWeatherData function exists</div>';
+            } else {
+                output += '<div class="error">❌ fetchWeatherData function missing</div>';
+            }
+            
+            if (typeof displayCurrentWeather !== 'undefined') {
+                output += '<div class="success">✅ displayCurrentWeather function exists</div>';
+            } else {
+                output += '<div class="error">❌ displayCurrentWeather function missing</div>';
+            }
+            
+            if (typeof displayForecast !== 'undefined') {
+                output += '<div class="success">✅ displayForecast function exists</div>';
+            } else {
+                output += '<div class="error">❌ displayForecast function missing</div>';
+            }
+            
+            // Test jQuery functions
+            if (typeof window.displayJQueryWeather !== 'undefined') {
+                output += '<div class="success">✅ displayJQueryWeather function exists</div>';
+            } else {
+                output += '<div class="error">❌ displayJQueryWeather function missing</div>';
+            }
+            
+            result.innerHTML = output;
+        }
+        
+        function testAPI() {
+            const result = document.getElementById('apiTest');
+            result.innerHTML = 'Testing API connection...';
+            
+            const API_KEY = '3347d817f7170593dda1b7c4bf81e35a';
+            const testUrl = `https://api.openweathermap.org/data/2.5/weather?q=London&appid=${API_KEY}&units=metric`;
+            
+            fetch(testUrl)
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            })
+            .then(data => {
+                result.innerHTML = `<div class="success">✅ API working: ${data.name}, ${data.sys.country}</div>`;
+            })
+            .catch(error => {
+                result.innerHTML = `<div class="error">❌ API error: ${error.message}</div>`;
+            });
+        }
+        
+        function testWeather() {
+            const result = document.getElementById('weatherTest');
+            result.innerHTML = 'Testing weather loading...';
+            
+            if (typeof fetchWeatherData === 'function') {
+                try {
+                    fetchWeatherData('New York');
+                    result.innerHTML = '<div class="success">✅ Weather loading initiated</div>';
+                } catch (error) {
+                    result.innerHTML = `<div class="error">❌ Weather loading error: ${error.message}</div>`;
+                }
+            } else {
+                result.innerHTML = '<div class="error">❌ fetchWeatherData function not available</div>';
+            }
+        }
+        
+        function testMap() {
+            const result = document.getElementById('mapTest');
+            let output = '';
+            
+            // Test Leaflet
+            if (typeof L !== 'undefined') {
+                output += '<div class="success">✅ Leaflet library loaded</div>';
+            } else {
+                output += '<div class="error">❌ Leaflet library not loaded</div>';
+            }
+            
+            // Test map functions
+            if (typeof window.emergencyMapInit !== 'undefined') {
+                output += '<div class="success">✅ Map functions available</div>';
+            } else {
+                output += '<div class="error">❌ Map functions missing</div>';
+            }
+            
+            result.innerHTML = output;
+        }
+        
+        function testTime() {
+            const result = document.getElementById('timeTest');
+            let output = '';
+            
+            // Test time functions
+            if (typeof window.fixTime !== 'undefined') {
+                output += '<div class="success">✅ Time functions available</div>';
+                try {
+                    window.fixTime();
+                    output += '<div class="success">✅ Time fix executed</div>';
+                } catch (error) {
+                    output += `<div class="error">❌ Time fix error: ${error.message}</div>`;
+                }
+            } else {
+                output += '<div class="error">❌ Time functions missing</div>';
+            }
+            
+            result.innerHTML = output;
+        }
+        
+        function testForecast() {
+            const result = document.getElementById('forecastTest');
+            let output = '';
+            
+            // Test forecast functions
+            if (typeof window.showTestForecast !== 'undefined') {
+                output += '<div class="success">✅ Forecast functions available</div>';
+                try {
+                    window.showTestForecast();
+                    output += '<div class="success">✅ Test forecast executed</div>';
+                } catch (error) {
+                    output += `<div class="error">❌ Forecast error: ${error.message}</div>`;
+                }
+            } else {
+                output += '<div class="error">❌ Forecast functions missing</div>';
+            }
+            
+            result.innerHTML = output;
+        }
+        
+        function testLocation() {
+            const result = document.getElementById('locationTest');
+            let output = '';
+            
+            // Test geolocation
+            if (navigator.geolocation) {
+                output += '<div class="success">✅ Geolocation supported</div>';
+            } else {
+                output += '<div class="error">❌ Geolocation not supported</div>';
+            }
+            
+            // Test location functions
+            if (typeof window.fixLocation !== 'undefined') {
+                output += '<div class="success">✅ Location functions available</div>';
+            } else {
+                output += '<div class="error">❌ Location functions missing</div>';
+            }
+            
+            result.innerHTML = output;
+        }
+        
+        // Run all tests on page load
+        window.onload = function() {
+            setTimeout(() => {
+                testScripts();
+                testAPI();
+                testMap();
+                testTime();
+                testForecast();
+                testLocation();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

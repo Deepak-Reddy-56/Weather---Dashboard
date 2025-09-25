@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Background Demo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .demo-controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .demo-controls h2 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .weather-btn {
+            display: block;
+            width: 100%;
+            margin: 5px 0;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        
+        .weather-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+        
+        .current-weather {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            text-align: center;
+        }
+        
+        .weather-info {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .weather-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .auto-cycle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .auto-btn {
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .auto-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="particle-field"></div>
+    </div>
+
+    <!-- Demo Controls -->
+    <div class="demo-controls">
+        <h2><i class="fas fa-palette"></i> Weather Backgrounds</h2>
+        
+        <button class="weather-btn" onclick="setWeather('clear sky')">
+            <i class="fas fa-sun"></i> Sunny/Clear Sky
+        </button>
+        
+        <button class="weather-btn" onclick="setWeather('overcast clouds')">
+            <i class="fas fa-cloud"></i> Cloudy/Overcast
+        </button>
+        
+        <button class="weather-btn" onclick="setWeather('light rain')">
+            <i class="fas fa-cloud-rain"></i> Rainy
+        </button>
+        
+        <button class="weather-btn" onclick="setWeather('thunderstorm')">
+            <i class="fas fa-bolt"></i> Stormy/Thunder
+        </button>
+        
+        <button class="weather-btn" onclick="setWeather('light snow')">
+            <i class="fas fa-snowflake"></i> Snowy
+        </button>
+        
+        <button class="weather-btn" onclick="setWeather('fog')">
+            <i class="fas fa-smog"></i> Foggy/Misty
+        </button>
+        
+        <button class="weather-btn" onclick="setWeather('clear')">
+            <i class="fas fa-moon"></i> Clear/Night
+        </button>
+        
+        <button class="weather-btn" onclick="setRandomWeather()">
+            <i class="fas fa-dice"></i> Random Weather
+        </button>
+    </div>
+    
+    <!-- Auto Cycle Controls -->
+    <div class="auto-cycle">
+        <h3 style="color: white; margin-bottom: 10px;"><i class="fas fa-sync-alt"></i> Auto Cycle</h3>
+        <button class="auto-btn" onclick="startAutoCycle()">
+            <i class="fas fa-play"></i> Start Cycle
+        </button>
+        <button class="auto-btn" onclick="stopAutoCycle()">
+            <i class="fas fa-stop"></i> Stop Cycle
+        </button>
+    </div>
+    
+    <!-- Current Weather Display -->
+    <div class="current-weather">
+        <div class="weather-info" id="currentWeatherIcon">🌤️</div>
+        <div class="weather-desc" id="currentWeatherDesc">Select a weather type</div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="jquery-weather.js"></script>
+    
+    <script>
+        let autoCycleInterval = null;
+        
+        function setWeather(weatherType) {
+            console.log(`🎨 Setting weather: ${weatherType}`);
+            
+            if (typeof window.setWeatherBackground === 'function') {
+                window.setWeatherBackground(weatherType);
+                updateWeatherDisplay(weatherType);
+            } else {
+                console.error('❌ setWeatherBackground function not available');
+            }
+        }
+        
+        function setRandomWeather() {
+            if (typeof window.randomWeatherBackground === 'function') {
+                window.randomWeatherBackground();
+                
+                // Update display with random weather
+                const weatherTypes = [
+                    'clear sky', 'overcast clouds', 'light rain', 
+                    'thunderstorm', 'light snow', 'fog', 'clear'
+                ];
+                const randomWeather = weatherTypes[Math.floor(Math.random() * weatherTypes.length)];
+                updateWeatherDisplay(randomWeather);
+            }
+        }
+        
+        function updateWeatherDisplay(weatherType) {
+            const iconMap = {
+                'clear sky': '☀️',
+                'overcast clouds': '☁️',
+                'light rain': '🌧️',
+                'thunderstorm': '⛈️',
+                'light snow': '❄️',
+                'fog': '🌫️',
+                'clear': '🌌'
+            };
+            
+            const descMap = {
+                'clear sky': 'Sunny & Clear',
+                'overcast clouds': 'Cloudy & Overcast',
+                'light rain': 'Light Rain',
+                'thunderstorm': 'Thunderstorm',
+                'light snow': 'Light Snow',
+                'fog': 'Foggy & Misty',
+                'clear': 'Clear Night Sky'
+            };
+            
+            $('#currentWeatherIcon').text(iconMap[weatherType] || '🌤️');
+            $('#currentWeatherDesc').text(descMap[weatherType] || weatherType);
+        }
+        
+        function startAutoCycle() {
+            if (autoCycleInterval) {
+                clearInterval(autoCycleInterval);
+            }
+            
+            console.log('🔄 Starting auto cycle...');
+            
+            if (typeof window.cycleWeatherBackgrounds === 'function') {
+                window.cycleWeatherBackgrounds();
+            }
+            
+            // Set up continuous cycling
+            autoCycleInterval = setInterval(() => {
+                if (typeof window.cycleWeatherBackgrounds === 'function') {
+                    window.cycleWeatherBackgrounds();
+                }
+            }, 25000); // Restart cycle every 25 seconds
+        }
+        
+        function stopAutoCycle() {
+            if (autoCycleInterval) {
+                clearInterval(autoCycleInterval);
+                autoCycleInterval = null;
+                console.log('⏹️ Auto cycle stopped');
+            }
+        }
+        
+        // Initialize with default weather
+        $(document).ready(function() {
+            console.log('🎨 Weather Background Demo loaded');
+            
+            // Set initial weather
+            setTimeout(() => {
+                setWeather('clear sky');
+            }, 1000);
+        });
+        
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            stopAutoCycle();
+        });
+    </script>
+</body>
+</html>

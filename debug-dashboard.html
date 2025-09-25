@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard - Debug Mode</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background: #1a1a1a;
+            color: white;
+        }
+        .debug-panel {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            width: 300px;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid #333;
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 10000;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .debug-item {
+            margin: 10px 0;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        .success { background: rgba(0,255,0,0.2); border-left: 3px solid #0f0; }
+        .error { background: rgba(255,0,0,0.2); border-left: 3px solid #f00; }
+        .warning { background: rgba(255,255,0,0.2); border-left: 3px solid #ff0; }
+        .info { background: rgba(0,0,255,0.2); border-left: 3px solid #00f; }
+        button {
+            padding: 8px 12px;
+            margin: 2px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background: #333;
+            color: white;
+        }
+        button:hover { background: #555; }
+        .main-content {
+            margin-right: 320px;
+        }
+        .log-entry {
+            font-size: 12px;
+            margin: 2px 0;
+            padding: 2px 5px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.1);
+        }
+        #console-output {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #000;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-panel">
+        <h3>🐛 Debug Panel</h3>
+        
+        <div class="debug-item info">
+            <strong>System Status:</strong>
+            <div id="system-status">Checking...</div>
+        </div>
+        
+        <div class="debug-item">
+            <strong>Quick Actions:</strong><br>
+            <button onclick="testWeather()">Test Weather</button>
+            <button onclick="testMap()">Test Map</button>
+            <button onclick="testTime()">Test Time</button>
+            <button onclick="clearLogs()">Clear Logs</button>
+        </div>
+        
+        <div class="debug-item">
+            <strong>Emergency Fixes:</strong><br>
+            <button onclick="fixEverything()">Fix Everything</button>
+            <button onclick="loadNewYork()">Load NYC</button>
+            <button onclick="resetSystem()">Reset System</button>
+        </div>
+        
+        <div class="debug-item">
+            <strong>Console Output:</strong>
+            <div id="console-output"></div>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <h1>Weather Dashboard - Debug Mode</h1>
+        <p>This page will help identify and fix all bugs in the weather dashboard.</p>
+        
+        <!-- Include the main dashboard content -->
+        <div id="main-dashboard">
+            <!-- The main dashboard will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="script.js"></script>
+    <script src="jquery-weather.js"></script>
+    
+    <script>
+        // Debug system
+        let debugLogs = [];
+        let originalConsoleLog = console.log;
+        let originalConsoleError = console.error;
+        
+        // Override console to capture logs
+        console.log = function(...args) {
+            debugLogs.push({type: 'log', message: args.join(' '), time: new Date()});
+            originalConsoleLog.apply(console, args);
+            updateConsoleOutput();
+        };
+        
+        console.error = function(...args) {
+            debugLogs.push({type: 'error', message: args.join(' '), time: new Date()});
+            originalConsoleError.apply(console, args);
+            updateConsoleOutput();
+        };
+        
+        function updateConsoleOutput() {
+            const output = document.getElementById('console-output');
+            const recentLogs = debugLogs.slice(-20); // Last 20 logs
+            output.innerHTML = recentLogs.map(log => {
+                const time = log.time.toLocaleTimeString();
+                const type = log.type === 'error' ? '❌' : '📝';
+                return `<div class="log-entry ${log.type}">${type} ${time}: ${log.message}</div>`;
+            }).join('');
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function clearLogs() {
+            debugLogs = [];
+            updateConsoleOutput();
+        }
+        
+        function updateSystemStatus() {
+            const status = document.getElementById('system-status');
+            let html = '';
+            
+            // Check jQuery
+            if (typeof $ !== 'undefined') {
+                html += '<div class="success">✅ jQuery loaded</div>';
+            } else {
+                html += '<div class="error">❌ jQuery missing</div>';
+            }
+            
+            // Check main functions
+            if (typeof fetchWeatherData !== 'undefined') {
+                html += '<div class="success">✅ Weather functions loaded</div>';
+            } else {
+                html += '<div class="error">❌ Weather functions missing</div>';
+            }
+            
+            // Check jQuery functions
+            if (typeof window.showJQueryLoading !== 'undefined') {
+                html += '<div class="success">✅ jQuery UI functions loaded</div>';
+            } else {
+                html += '<div class="error">❌ jQuery UI functions missing</div>';
+            }
+            
+            // Check API
+            if (typeof API_KEY !== 'undefined') {
+                html += '<div class="success">✅ API key available</div>';
+            } else {
+                html += '<div class="error">❌ API key missing</div>';
+            }
+            
+            status.innerHTML = html;
+        }
+        
+        function testWeather() {
+            console.log('🧪 Testing weather functionality...');
+            
+            if (typeof fetchWeatherData === 'function') {
+                fetchWeatherData('New York');
+                console.log('✅ Weather test initiated');
+            } else {
+                console.error('❌ fetchWeatherData function not available');
+            }
+        }
+        
+        function testMap() {
+            console.log('🧪 Testing map functionality...');
+            
+            if (typeof window.emergencyMapInit === 'function') {
+                window.emergencyMapInit();
+                console.log('✅ Map test initiated');
+            } else {
+                console.error('❌ Map functions not available');
+            }
+        }
+        
+        function testTime() {
+            console.log('🧪 Testing time functionality...');
+            
+            if (typeof window.fixTime === 'function') {
+                window.fixTime();
+                console.log('✅ Time test initiated');
+            } else {
+                console.error('❌ Time functions not available');
+            }
+        }
+        
+        function fixEverything() {
+            console.log('🚨 Running emergency fixes...');
+            
+            // Fix time
+            if (typeof window.fixTime === 'function') {
+                window.fixTime();
+            }
+            
+            // Fix location
+            if (typeof window.fixLocation === 'function') {
+                window.fixLocation();
+            }
+            
+            // Fix map
+            if (typeof window.emergencyMapInit === 'function') {
+                window.emergencyMapInit();
+            }
+            
+            // Load weather
+            setTimeout(() => {
+                testWeather();
+            }, 1000);
+            
+            console.log('✅ Emergency fixes completed');
+        }
+        
+        function loadNewYork() {
+            console.log('🗽 Loading New York weather...');
+            
+            if (typeof window.loadNewYorkWeather === 'function') {
+                window.loadNewYorkWeather();
+            } else if (typeof fetchWeatherData === 'function') {
+                fetchWeatherData('New York');
+            } else {
+                console.error('❌ No weather loading functions available');
+            }
+        }
+        
+        function resetSystem() {
+            console.log('🔄 Resetting system...');
+            
+            if (typeof window.resetEverything === 'function') {
+                window.resetEverything();
+            } else {
+                window.location.reload();
+            }
+        }
+        
+        // Initialize debug system
+        window.onload = function() {
+            console.log('🐛 Debug system initialized');
+            
+            // Update status every second
+            setInterval(updateSystemStatus, 1000);
+            updateSystemStatus();
+            
+            // Auto-test after 2 seconds
+            setTimeout(() => {
+                console.log('🤖 Running automatic tests...');
+                updateSystemStatus();
+                
+                // Test weather after 3 seconds
+                setTimeout(() => {
+                    testWeather();
+                }, 3000);
+            }, 2000);
+        };
+    </script>
+</body>
+</html>

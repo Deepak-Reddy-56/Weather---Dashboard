@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weatherles - Next-Gen Weather Intelligence</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Leaflet for Interactive Maps -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-background">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="particle-field"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <div class="brand-icon">
+                    <i class="fas fa-cloud-sun"></i>
+                </div>
+                <span class="brand-text">Weatherles</span>
+            </div>
+            
+            <div class="nav-controls">
+                <button class="nav-btn" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                    <span>Search</span>
+                </button>
+                <button class="nav-btn" id="locationBtn">
+                    <i class="fas fa-location-dot"></i>
+                    <span>My Location</span>
+                </button>
+                <button class="nav-btn" id="weatherBackgroundBtn">
+                    <i class="fas fa-palette"></i>
+                    <span>Weather Theme</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="location-info">
+                    <div class="current-time" id="currentTime">--:--</div>
+                    <div class="location-name" id="currentLocation">Brooklyn, New York</div>
+                    <div class="location-date" id="locationDate">Friday, January 4, 2024</div>
+                </div>
+                
+                <div class="weather-main">
+                    <div class="temperature-display">
+                        <div class="temp-value" id="currentTemp">18°</div>
+                        <div class="temp-unit">C</div>
+                    </div>
+                    <div class="weather-info">
+                        <div class="weather-icon" id="weatherIcon">
+                            <i class="fas fa-cloud-sun"></i>
+                        </div>
+                        <div class="weather-description" id="currentDescription">Partly Cloudy</div>
+                        <div class="temp-range">
+                            <span id="highTemp">29°</span> / <span id="lowTemp">12°</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Weather Cards Grid -->
+        <section class="weather-grid">
+            <!-- Air Quality Card -->
+            <div class="weather-card air-quality-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                    <div class="card-title">Air Quality</div>
+                </div>
+                <div class="card-content">
+                    <div class="aqi-display">
+                        <div class="aqi-value" id="aqiValue">85</div>
+                        <div class="aqi-label" id="airQualityDesc">Good</div>
+                    </div>
+                    <div class="aqi-gauge">
+                        <div class="gauge-fill" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Humidity Card -->
+            <div class="weather-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="card-title">Humidity</div>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value" id="humidity">65%</div>
+                    <div class="metric-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+2%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wind Speed Card -->
+            <div class="weather-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                    <div class="card-title">Wind Speed</div>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value" id="windSpeed">12 km/h</div>
+                    <div class="wind-direction" id="windDirection">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>NE</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visibility Card -->
+            <div class="weather-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="card-title">Visibility</div>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value" id="visibility">10 km</div>
+                    <div class="visibility-bar">
+                        <div class="visibility-fill" style="width: 80%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UV Index Card -->
+            <div class="weather-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <div class="card-title">UV Index</div>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">6</div>
+                    <div class="uv-level">Moderate</div>
+                </div>
+            </div>
+
+            <!-- Pressure Card -->
+            <div class="weather-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-gauge-high"></i>
+                    </div>
+                    <div class="card-title">Pressure</div>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">1013 hPa</div>
+                    <div class="pressure-trend">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>Stable</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Forecast Section -->
+        <section class="forecast-section">
+            <div class="section-header">
+                <h2 class="section-title">7-Day Forecast</h2>
+                <div class="forecast-toggle">
+                    <button class="toggle-btn active" data-type="daily">Daily</button>
+                    <button class="toggle-btn" data-type="hourly">Hourly</button>
+                </div>
+            </div>
+            
+            <div class="forecast-container">
+                <div class="forecast-chart">
+                    <canvas id="temperatureChart"></canvas>
+                </div>
+                
+                <div class="forecast-cards" id="forecastContainer">
+                    <!-- Forecast items will be injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Satellite Section -->
+        <section class="satellite-section">
+            <div class="section-header">
+                <h2 class="section-title">Satellite Imagery</h2>
+                <div class="satellite-controls">
+                    <div class="satellite-types">
+                        <button class="satellite-type-btn active" data-type="visible">
+                            <i class="fas fa-eye"></i>
+                            <span>Visible</span>
+                        </button>
+                        <button class="satellite-type-btn" data-type="infrared">
+                            <i class="fas fa-thermometer-half"></i>
+                            <span>Infrared</span>
+                        </button>
+                        <button class="satellite-type-btn" data-type="water-vapor">
+                            <i class="fas fa-cloud-rain"></i>
+                            <span>Water Vapor</span>
+                        </button>
+                    </div>
+                    <div class="satellite-actions">
+                        <button class="action-btn" id="refreshSatellite">
+                            <i class="fas fa-refresh"></i>
+                        </button>
+                        <button class="action-btn" id="nasaWorldviewBtn" title="NASA Satellite Imagery (Right-click to open Worldview in new tab)">
+                            <i class="fas fa-globe-americas"></i>
+                        </button>
+                        <button class="action-btn" id="fullscreenSatellite">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="action-btn" id="testSatellite" title="Test Satellite">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="satellite-container">
+                <div class="satellite-image-wrapper">
+                    <img id="satelliteImage" src="" alt="Satellite Image" class="satellite-image">
+                    <div class="satellite-loading" id="satelliteLoading">
+                        <div class="loading-spinner"></div>
+                        <span>Loading satellite imagery...</span>
+                    </div>
+                    <div class="satellite-error" id="satelliteError" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Failed to load satellite imagery</span>
+                        <button class="retry-btn" id="retrySatellite">Retry</button>
+                    </div>
+                </div>
+                
+                <div class="satellite-info">
+                    <div class="satellite-meta">
+                        <span class="satellite-time" id="satelliteTime">Last updated: --</span>
+                        <span class="satellite-resolution" id="satelliteResolution">Resolution: --</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section class="map-section">
+            <div class="section-header">
+                <h2 class="section-title">Weather Map</h2>
+                <div class="map-controls">
+                    <button class="map-layer-btn active" data-layer="temperature">
+                        <i class="fas fa-thermometer-half"></i>
+                        <span>Temperature</span>
+                    </button>
+                    <button class="map-layer-btn" data-layer="precipitation">
+                        <i class="fas fa-cloud-rain"></i>
+                        <span>Rain</span>
+                    </button>
+                    <button class="map-layer-btn" data-layer="wind">
+                        <i class="fas fa-wind"></i>
+                        <span>Wind</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="map-container">
+                <div class="map-wrapper">
+                    <div class="map-info-overlay">
+                        <div class="map-coordinates" id="mapCoordinates">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Click map to get coordinates</span>
+                        </div>
+                        <div class="map-layer-info" id="mapLayerInfo">
+                            <i class="fas fa-layer-group"></i>
+                            <span id="currentLayerName">Temperature Layer</span>
+                        </div>
+                    </div>
+                    <div class="map-canvas" id="weatherMapCanvas">
+                        <div class="map-loading" id="mapLoading">
+                            <div class="loading-spinner"></div>
+                            <span>Loading satellite imagery...</span>
+                        </div>
+                        <div class="map-error" id="mapError" style="display: none;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Failed to load satellite imagery</span>
+                            <button class="retry-btn" id="retryMap">Retry</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Search Modal -->
+    <div id="searchModal" class="search-modal">
+        <div class="search-modal-backdrop"></div>
+        <div class="search-modal-content">
+            <div class="search-header">
+                <h3>Search Location</h3>
+                <button class="close-btn" id="closeSearchModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="search-input-container">
+                <div class="search-input-group">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="locationInput" placeholder="Enter city name..." class="search-input">
+                    <button class="search-submit-btn" id="searchSubmitBtn">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="recent-searches">
+                <h4>Recent Searches</h4>
+                <div class="recent-list">
+                    <div class="recent-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>New York, NY</span>
+                    </div>
+                    <div class="recent-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>London, UK</span>
+                    </div>
+                    <div class="recent-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Tokyo, Japan</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="location-buttons">
+                <button class="location-btn primary" id="locationBtn">
+                    <i class="fas fa-location-dot"></i>
+                    <span>Use Current Location</span>
+                </button>
+                <button class="location-btn secondary" id="resetLocationBtn" style="display: none;">
+                    <i class="fas fa-redo"></i>
+                    <span>Reset Location</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingSpinner" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner-large"></div>
+            <h3>Loading Weather Data</h3>
+            <p>Fetching the latest information...</p>
+        </div>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="errorMessage" class="error-toast" style="display: none;">
+        <div class="toast-content">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="errorText"></span>
+        </div>
+        <button class="toast-close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Location Permission Modal -->
+    <div id="locationPrompt" class="location-modal">
+        <div class="location-modal-backdrop"></div>
+        <div class="location-modal-content">
+            <div class="location-icon">
+                <i class="fas fa-location-dot"></i>
+            </div>
+            <h3>Enable Location Access</h3>
+            <p>Get accurate weather data for your current location with real-time updates and personalized forecasts.</p>
+            <div class="location-actions">
+                <button class="location-btn allow" id="allowLocation">
+                    <i class="fas fa-check"></i>
+                    <span>Allow Location</span>
+                </button>
+                <button class="location-btn deny" id="denyLocation">
+                    <i class="fas fa-times"></i>
+                    <span>Skip for Now</span>
+                </button>
+            </div>
+            <div class="location-privacy">
+                <i class="fas fa-shield-alt"></i>
+                <span>Your location is only used for weather data and is never stored or shared.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weather Background Control Modal -->
+    <div class="modal-overlay" id="weatherBackgroundModal">
+        <div class="modal-content weather-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-palette"></i> Weather Theme Control</h3>
+                <button class="close-modal" id="closeWeatherModal">&times;</button>
+            </div>
+            <div class="weather-theme-grid">
+                <div class="weather-theme-item" data-weather="clear sky">
+                    <div class="theme-preview sunny-preview"></div>
+                    <div class="theme-info">
+                        <i class="fas fa-sun"></i>
+                        <span>Sunny/Clear</span>
+                    </div>
+                </div>
+                <div class="weather-theme-item" data-weather="overcast clouds">
+                    <div class="theme-preview cloudy-preview"></div>
+                    <div class="theme-info">
+                        <i class="fas fa-cloud"></i>
+                        <span>Cloudy</span>
+                    </div>
+                </div>
+                <div class="weather-theme-item" data-weather="light rain">
+                    <div class="theme-preview rainy-preview"></div>
+                    <div class="theme-info">
+                        <i class="fas fa-cloud-rain"></i>
+                        <span>Rainy</span>
+                    </div>
+                </div>
+                <div class="weather-theme-item" data-weather="thunderstorm">
+                    <div class="theme-preview stormy-preview"></div>
+                    <div class="theme-info">
+                        <i class="fas fa-bolt"></i>
+                        <span>Stormy</span>
+                    </div>
+                </div>
+                <div class="weather-theme-item" data-weather="light snow">
+                    <div class="theme-preview snowy-preview"></div>
+                    <div class="theme-info">
+                        <i class="fas fa-snowflake"></i>
+                        <span>Snowy</span>
+                    </div>
+                </div>
+                <div class="weather-theme-item" data-weather="fog">
+                    <div class="theme-preview foggy-preview"></div>
+                    <div class="theme-info">
+                        <i class="fas fa-smog"></i>
+                        <span>Foggy</span>
+                    </div>
+                </div>
+                <div class="weather-theme-item" data-weather="clear">
+                    <div class="theme-preview clear-preview"></div>
+                    <div class="theme-info">
+                        <i class="fas fa-moon"></i>
+                        <span>Clear/Night</span>
+                    </div>
+                </div>
+                <div class="weather-theme-item" id="randomWeatherTheme">
+                    <div class="theme-preview random-preview"></div>
+                    <div class="theme-info">
+                        <i class="fas fa-dice"></i>
+                        <span>Random</span>
+                    </div>
+                </div>
+            </div>
+            <div class="weather-controls">
+                <button class="control-btn" id="autoWeatherBtn">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Auto Weather</span>
+                </button>
+                <button class="control-btn" id="cycleWeatherBtn">
+                    <i class="fas fa-play"></i>
+                    <span>Cycle Themes</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden elements for JavaScript compatibility -->
+    <div style="display: none;">
+        <span id="humidity">--%</span>
+        <span id="windSpeed">-- m/s</span>
+        <span id="windDirection">--</span>
+        <span id="locationTime">--</span>
+        <div id="detailedForecast">--</div>
+        <i id="weatherIcon" class="fas fa-cloud"></i>
+        <span id="aqiValue">--</span>
+        <div id="airQualityDesc">--</div>
+        <div id="dailyTemps"></div>
+        <div id="cityList"></div>
+        <div id="currentWeather"></div>
+        <img id="currentWeatherIcon" src="" alt="Weather Icon">
+        <div id="forecastSection"></div>
+        
+        <!-- Satellite elements -->
+        <button id="refreshSatellite">Refresh</button>
+        <button id="retrySatellite">Retry</button>
+        <button id="zoomIn">Zoom In</button>
+        <button id="zoomOut">Zoom Out</button>
+        <button id="resetZoom">Reset</button>
+        <img id="satelliteImage" src="" alt="Satellite Image">
+        <div id="satelliteError">Error</div>
+        <div id="satelliteLoading">Loading...</div>
+        <span id="satelliteTime">--</span>
+        <span id="satelliteResolution">--</span>
+        <button class="satellite-btn" data-type="visible">Visible</button>
+        <button class="satellite-btn" data-type="infrared">Infrared</button>
+        <button class="satellite-btn" data-type="water-vapor">Water Vapor</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="script.js"></script>
+    <script src="jquery-weather.js"></script>
+</body>
+</html>
